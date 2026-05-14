@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Socket.io Tester</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+    <h3>Messenger Test</h3>
+    <input id="userId" placeholder="Твой ID" />
+    <button onclick="connect()">1. Подключиться (Join)</button>
+    <br><br>
+    <input id="recId" placeholder="ID друга" />
+    <input id="text" placeholder="Сообщение" />
+    <button onclick="send()">2. Отправить</button>
+    <div id="messages" style="margin-top: 20px; border-top: 1px solid #ccc;"></div>
+
+    <script>
+        let socket;
+        function connect() {
+            socket = io('http://localhost:5000');
+            const id = document.getElementById('userId').value;
+            socket.emit('join', id);
+            socket.on('new_message', (msg) => {
+                document.getElementById('messages').innerHTML += `<p><b>${msg.sender}:</b> ${msg.text}</p>`;
+            });
+            alert('Подключено к комнате: ' + id);
+        }
+        function send() {
+            const data = {
+                senderId: document.getElementById('userId').value,
+                receiverId: document.getElementById('recId').value,
+                text: document.getElementById('text').value
+            };
+            socket.emit('send_message', data);
+        }
+    </script>
+</body>
+</html>
